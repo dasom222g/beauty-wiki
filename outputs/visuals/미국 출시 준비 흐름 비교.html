@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미국 출시 준비 흐름 비교</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;600&family=Geist+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+<style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-soft: #5a6580;
+      --color-accent: #bf4520;
+      --color-rule: rgba(45,49,66,0.12);
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+      --motion-fast: 160ms;
+      --motion-step: 480ms;
+      --motion-hold: 720ms;
+      --motion-total: 3600ms;
+      --motion-ease: cubic-bezier(.2,.8,.2,1);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 32px;
+      color: var(--color-ink);
+      background: var(--color-paper);
+      font-family: var(--font-sans);
+    }
+    [data-motion-root] { width: min(100%, 1000px); }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 24px; font: 400 32px/1.15 var(--font-serif); }
+    svg { display: block; width: 100%; min-width: 960px; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. body is a centred
+       grid, so the root needs max-width/min-width to stop the grid item from
+       sizing itself to the SVG's max-content width. */
+    [data-motion-root] { max-width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    /* Static source is complete. Only an initialized enhancement hides items. */
+    .motion-ready [data-motion-item] {
+      opacity: .12;
+      transform: translateY(8px);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity var(--motion-step) var(--motion-ease),
+                  transform var(--motion-step) var(--motion-ease);
+    }
+    .motion-ready [data-motion-item].is-visible,
+    .motion-ready[data-frame="end"] [data-motion-item],
+    .motion-ready[data-frame="static"] [data-motion-item] {
+      opacity: 1;
+      transform: none;
+    }
+    .draw-path {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 3;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      pointer-events: none;
+    }
+    .motion-ready .draw-path.is-visible {
+      animation: draw-path var(--motion-step) linear forwards;
+    }
+    .flow-token { opacity: 0; pointer-events: none; }
+    .motion-ready.is-playing .flow-token.is-visible {
+      opacity: 1;
+      animation: token-flow 3.2s linear 1 forwards;
+    }
+    .motion-ready[data-motion-mode="loop"].is-playing .flow-token.is-visible {
+      animation-iteration-count: infinite;
+    }
+    @keyframes draw-path { to { stroke-dashoffset: 0; } }
+    @keyframes token-flow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(240px); }
+    }
+
+    [data-motion-controls] {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--color-rule);
+    }
+    .motion-ready [data-motion-controls] { display: flex; }
+    [data-motion-controls][hidden] { display: none !important; }
+    [data-motion-controls] button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-muted);
+      border-radius: 4px;
+      color: var(--color-ink);
+      background: var(--color-paper);
+      font: 600 12px/1 var(--font-sans);
+      cursor: pointer;
+    }
+    [data-motion-controls] button:hover { border-color: var(--color-accent); }
+    [data-motion-controls] button:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    [data-motion-controls] button:disabled { cursor: not-allowed; opacity: .45; }
+    [data-motion-status-visible] {
+      margin-left: auto;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+    noscript p {
+      margin: 12px 0 0;
+      color: var(--color-muted);
+      font: 500 12px/1.4 var(--font-mono);
+    }
+
+    html[data-motion="static"] [data-motion-controls],
+    html[data-motion="static"] [data-motion-decorative] { display: none !important; }
+    html[data-motion="static"] [data-motion-item] {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+      transition: none !important;
+    }
+    html[data-motion="step"] [data-motion-controls],
+    html[data-motion="step"] [data-motion-decorative] { display: none !important; }
+    html[data-motion="step"] [data-motion-item] {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .001ms !important;
+      }
+      [data-motion-item] { opacity: 1 !important; transform: none !important; }
+      [data-motion-decorative] { display: none !important; }
+      [data-motion-controls] { display: none !important; }
+    }
+    @media print {
+      /* Paper has no scrollbar, so the local scroller would clip instead of
+         scroll. Let the diagram scale down to the sheet: smaller but whole
+         beats sharp but cut off. */
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+      [data-motion-controls], [data-motion-decorative] { display: none !important; }
+      [data-motion-item] {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    [data-motion-root]{width:min(100%,1200px)}
+    svg{min-width:1200px}
+    h1{margin-bottom:8px}
+    .lead{margin:0 0 16px;color:var(--color-muted);font-size:14px}
+    /* 다시 재생 버튼만 보인다 (R 키·방향키도 동작) */
+    [data-motion-controls] [data-motion-action="prev"],[data-motion-controls] [data-motion-action="play"],
+    [data-motion-controls] [data-motion-action="pause"],[data-motion-controls] [data-motion-action="next"]{display:none}
+    .notes{margin-top:16px;color:var(--color-muted);font-size:12px;line-height:1.8;word-break:keep-all}
+    .notes p{margin:0}
+</style>
+</head>
+<body>
+<main data-motion-root data-motion-mode="reveal" data-step-count="8" data-step-current="8" data-frame="static" data-static-frame="complete" style="--motion-total:5760ms">
+  <p class="eyebrow">랩시카 · 2026-04-27 기준</p>
+  <h1>미국 출시 준비 흐름 비교</h1>
+  <p class="lead">라벨 수정 3주가 끼어들면서 생산부터 LA 팝업까지 모두 3주씩 밀립니다. 출시일은 아직 결정되지 않았습니다.</p>
+  <div class="diagram-container">
+  <svg viewBox="0 0 1200 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flow-title flow-desc">
+    <title id="flow-title">미국 출시 준비 흐름 비교</title>
+    <desc id="flow-desc">9월 15일 출시를 목표로 한 처음 계획과, 라벨 수정 3주를 반영해 10월 6일 출시안으로 밀린 일정을 단계별로 비교한다.</desc>
+    <defs><marker id="flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker></defs>
+    <rect width="1200" height="504" fill="#f5f5f5"/>
+    <g font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-weight="600" font-size="14">
+      <text x="24" y="100" fill="#2d3142">처음 계획</text><text x="24" y="120" fill="#4f5d75" font-size="11" font-weight="400">9/15 출시</text>
+      <text x="24" y="428" fill="#2d3142">지연 반영</text><text x="24" y="448" fill="#bf4520" font-size="11" font-weight="400">10/6 출시안</text>
+    </g>
+<g data-motion-item data-step="1" aria-label="1단계 라벨 수정">
+<rect x="128" y="48" width="136" height="112" rx="6" fill="none" stroke="#4f5d75" stroke-dasharray="4,3"/>
+<text x="196" y="100" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">라벨 수정</text>
+<text x="196" y="122" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">처음 계획에 없음</text>
+<rect x="128" y="376" width="136" height="112" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+<text x="196" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">라벨 수정</text>
+<text x="196" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">품질·인허가</text>
+<text x="196" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">5/11~5/29</text>
+<text x="196" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">약 3주 · 새로 생김</text>
+</g>
+<g data-motion-item data-step="2" aria-label="2단계 생산">
+<rect x="280" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="348" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">생산</text>
+<text x="348" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="348" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">5/11~6/19</text>
+<text x="348" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">6주 · 종료일 추정</text>
+<rect x="280" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="348" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">생산</text>
+<text x="348" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="348" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">6/1~7/10</text>
+<text x="348" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">6주 · +3주</text>
+<path d="M264 432 H279" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="3" aria-label="3단계 해상 운송">
+<rect x="432" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="500" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">해상 운송</text>
+<text x="500" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="500" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">6/22~7/24</text>
+<text x="500" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">5주 · 추정</text>
+<path d="M416 104 H431" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+<rect x="432" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="500" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">해상 운송</text>
+<text x="500" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="500" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">7/13~8/14</text>
+<text x="500" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">5주 · +3주</text>
+<path d="M416 432 H431" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="4" aria-label="4단계 통관·입고">
+<rect x="584" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="652" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">통관·입고</text>
+<text x="652" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="652" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">~7/31</text>
+<text x="652" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">1주 · 추정</text>
+<path d="M568 104 H583" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+<rect x="584" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="652" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">통관·입고</text>
+<text x="652" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="652" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">~8/21</text>
+<text x="652" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">1주 · +3주</text>
+<path d="M568 432 H583" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="5" aria-label="5단계 티저">
+<rect x="736" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="804" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">티저</text>
+<text x="804" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">글로벌마케팅</text>
+<text x="804" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">9/1~9/14</text>
+<text x="804" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">2주 · 추정</text>
+<path d="M720 104 H735" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+<rect x="736" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="804" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">티저</text>
+<text x="804" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">글로벌마케팅</text>
+<text x="804" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">9/22~10/5</text>
+<text x="804" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">2주 · +3주 추정</text>
+<path d="M720 432 H735" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="6" aria-label="6단계 출시">
+<rect x="888" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="956" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">출시</text>
+<text x="956" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="956" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">9/15</text>
+<text x="956" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">기존 목표</text>
+<path d="M872 104 H887" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+<rect x="888" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="956" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">출시</text>
+<text x="956" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">출시 PM</text>
+<text x="956" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">10/6</text>
+<text x="956" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">안 · 미확정 · +3주</text>
+<path d="M872 432 H887" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="7" aria-label="7단계 LA 팝업">
+<rect x="1040" y="48" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="1108" y="76" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">LA 팝업</text>
+<text x="1108" y="96" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">글로벌마케팅</text>
+<text x="1108" y="124" text-anchor="middle" fill="#2d3142" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">9/29~10/8</text>
+<text x="1108" y="144" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">10일 · 추정</text>
+<path d="M1024 104 H1039" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+<rect x="1040" y="376" width="136" height="112" rx="6" fill="#ffffff" stroke="#2d3142"/>
+<text x="1108" y="404" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="15" font-weight="600">LA 팝업</text>
+<text x="1108" y="424" text-anchor="middle" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">글로벌마케팅</text>
+<text x="1108" y="452" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="13" font-weight="600">10/20~10/29</text>
+<text x="1108" y="472" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="400">10일 · +3주 추정</text>
+<path d="M1024 432 H1039" fill="none" stroke="#4f5d75" marker-end="url(#flow-arrow)"/>
+</g>
+<g data-motion-item data-step="8" aria-label="8단계 밀린 구간 3주">
+<path d="M254 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="254" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">6/1</text>
+<path d="M434 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="434" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">7/1</text>
+<path d="M620 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="620" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">8/1</text>
+<path d="M806 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="806" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">9/1</text>
+<path d="M986 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="986" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">10/1</text>
+<path d="M1172 208 V328" stroke="rgba(45,49,66,0.12)"/>
+<text x="1172" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">11/1</text>
+<text x="128" y="200" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono','Noto Sans KR','Malgun Gothic',monospace" font-size="11" font-weight="400">5/11</text>
+<text x="24" y="236" text-anchor="start" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="600">처음</text>
+<text x="24" y="304" text-anchor="start" fill="#4f5d75" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="11" font-weight="600">지연 반영</text>
+<rect x="128" y="224" width="240" height="16" rx="2" fill="#646c85"/>
+<rect x="380" y="224" width="198" height="16" rx="2" fill="#646c85"/>
+<rect x="578" y="224" width="42" height="16" rx="2" fill="#4f5d75"/>
+<rect x="806" y="224" width="84" height="16" rx="2" fill="#646c85"/>
+<rect x="974" y="224" width="60" height="16" rx="2" fill="#646c85"/>
+<rect x="128" y="292" width="114" height="16" rx="2" fill="#bf4520"/>
+<rect x="254" y="292" width="240" height="16" rx="2" fill="#2d3142"/>
+<rect x="506" y="292" width="198" height="16" rx="2" fill="#2d3142"/>
+<rect x="704" y="292" width="42" height="16" rx="2" fill="#4f5d75"/>
+<rect x="932" y="292" width="84" height="16" rx="2" fill="#2d3142"/>
+<rect x="1100" y="292" width="60" height="16" rx="2" fill="#2d3142"/>
+<circle cx="890" cy="232" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="3"/>
+<circle cx="1016" cy="300" r="7" fill="#bf4520"/>
+<text x="890" y="260" text-anchor="middle" fill="#2d3142" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="12" font-weight="600">출시 9/15</text>
+<text x="1016" y="324" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="12" font-weight="600">출시 10/6(안)</text>
+<path d="M890 272 V280 H1016 V272" fill="none" stroke="#bf4520" stroke-width="2"/>
+<text x="953" y="270" text-anchor="middle" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="13" font-weight="600">+3주 밀림</text>
+<text x="128" y="324" text-anchor="start" fill="#bf4520" font-family="'Geist','Noto Sans KR','Malgun Gothic',sans-serif" font-size="12" font-weight="600">라벨 수정 3주</text>
+<text x="248" y="236" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">생산</text><text x="479" y="236" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">해상 운송</text><text x="599" y="236" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">통관</text><text x="848" y="236" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">티저</text><text x="1004" y="236" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">팝업</text><text x="374" y="304" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">생산</text><text x="605" y="304" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">해상 운송</text><text x="725" y="304" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">통관</text><text x="974" y="304" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">티저</text><text x="1130" y="304" text-anchor="middle" fill="#ffffff" font-family="'Geist','Noto Sans KR',sans-serif" font-size="11" font-weight="600">팝업</text>
+</g>
+  </svg>
+  </div>
+  <div data-motion-controls role="group" aria-label="재생">
+    <button type="button" data-motion-action="prev">이전</button>
+    <button type="button" data-motion-action="play" aria-pressed="false">재생</button>
+    <button type="button" data-motion-action="pause" aria-pressed="true">일시정지</button>
+    <button type="button" data-motion-action="next">다음</button>
+    <button type="button" data-motion-action="replay">↻ 다시 재생</button>
+    <span data-motion-status-visible aria-hidden="true">단계 <span data-motion-step-label>8</span> / 8</span>
+  </div>
+  <p class="sr-only" data-motion-status role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="notes">
+    <p><b>추정</b>: 위키의 소요 기간(생산 6주 · 해상 5주 · 통관 1주 · 티저 2주 전 · 팝업 2주 뒤 10일)으로 계산한 날짜입니다. 처음 계획에서 위키에 있는 날짜는 생산 착수 5/11과 출시 9/15입니다.</p>
+    <p><b>담당</b>: 킥오프 회의의 역할 기준입니다. 생산·운송·통관의 '출시 PM'은 일정·협력사 조율 담당을 뜻합니다.</p>
+    <p><b>미확정</b>: 출시일은 9/15(기존 목표)와 10/6(안전안) 중 본부장 결정이 필요합니다. 팝업 10/20은 10/6 출시일 때의 날짜입니다.</p>
+    <p><b>근거 위키 노트</b>: 출시 일정 · 성분·라벨 규정 · 2026-03-09 킥오프 회의록 요약 · 2026-04-22 성분·라벨 규정 확인 메일 요약 · 2026-04-27 출시 준비 채널 대화 요약 · 2026-04-21 팝업 콘셉트 회의록 요약 · 2026-04-08 마켓플레이스 입점 조건 메일 요약 · 인플루언서 대행사 제안서 요약</p>
+  </div>
+</main>
+  <script data-diagram-controls>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const staticOverride = params.get('motion') === 'static' || document.documentElement.dataset.motion === 'static';
+      const requestedStep = params.get('step');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      document.fonts.ready.then(() => { document.documentElement.dataset.fontsReady = 'true'; });
+
+      document.querySelectorAll('[data-motion-root]').forEach((root) => {
+        const count = Number(root.dataset.stepCount);
+        const hold = parseFloat(getComputedStyle(root).getPropertyValue('--motion-hold')) || 720;
+        const parsedStep = requestedStep !== null && /^\d+$/.test(requestedStep) ? Number(requestedStep) : null;
+        const exactStep = params.get('motion') === 'step' && Number.isSafeInteger(parsedStep) && parsedStep >= 0 && parsedStep <= count ? parsedStep : null;
+        const items = [...root.querySelectorAll('[data-motion-item]')];
+        const labels = Array.from({ length: count + 1 }, (_, index) => index === 0
+          ? 'Ready'
+          : items.filter((item) => !item.hasAttribute('data-motion-decorative') && Number(item.dataset.step) === index)
+              .map((item) => item.getAttribute('aria-label')).join('; '));
+        const controls = root.querySelector('[data-motion-controls]');
+        const status = root.querySelector('[data-motion-status]');
+        const visibleStep = root.querySelector('[data-motion-step-label]');
+        let step = count;
+        let timer = 0;
+        let playing = false;
+        let stepBeforeReduce = 0;
+        let resumeAfterReduce = root.dataset.motionMode === 'reveal';
+
+        const buttons = (action) => controls.querySelector(`[data-motion-action="${action}"]`);
+        const clearClock = () => { window.clearTimeout(timer); timer = 0; };
+        const announce = () => { status.textContent = `Step ${step} of ${count}: ${labels[step] || 'Complete'}`; };
+        const setControlsAvailable = (available) => {
+          controls.hidden = !available;
+          controls.setAttribute('aria-hidden', String(!available));
+          controls.dataset.playbackDisabled = String(!available);
+          controls.querySelectorAll('button').forEach((control) => { control.disabled = !available; });
+        };
+
+        function render(next, userInitiated = false) {
+          step = Math.max(0, Math.min(count, next));
+          root.dataset.stepCurrent = String(step);
+          root.dataset.frame = step === count ? 'end' : step === 0 ? 'start' : 'step';
+          items.forEach((item) => {
+            const itemStep = Number(item.dataset.step);
+            item.classList.toggle('is-visible', itemStep <= step);
+            item.classList.toggle('is-current', itemStep === step);
+          });
+          if (visibleStep) visibleStep.textContent = String(step);
+          const unavailable = controls.dataset.playbackDisabled === 'true';
+          buttons('prev').disabled = unavailable || step === 0;
+          buttons('next').disabled = unavailable || step === count;
+          if (userInitiated) announce();
+        }
+
+        function pause(userInitiated = false) {
+          clearClock();
+          playing = false;
+          root.classList.remove('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'false');
+          buttons('pause').setAttribute('aria-pressed', 'true');
+          if (userInitiated) status.textContent = `Paused at step ${step} of ${count}`;
+        }
+
+        function finish() {
+          pause(false);
+          root.dataset.frame = 'end';
+          status.textContent = `Complete · step ${count} of ${count}`;
+        }
+
+        function tick() {
+          if (!playing) return;
+          if (step >= count) { finish(); return; }
+          render(step + 1, false);
+          if (step >= count) { finish(); return; }
+          timer = window.setTimeout(tick, hold);
+        }
+
+        function play(fromStart = false, userInitiated = false) {
+          clearClock();
+          if (fromStart || step >= count) render(0, userInitiated);
+          playing = true;
+          root.classList.add('is-playing');
+          buttons('play').setAttribute('aria-pressed', 'true');
+          buttons('pause').setAttribute('aria-pressed', 'false');
+          timer = window.setTimeout(tick, hold);
+        }
+
+        controls.addEventListener('click', (event) => {
+          const button = event.target.closest('[data-motion-action]');
+          if (!button) return;
+          const action = button.dataset.motionAction;
+          if (action === 'play') play(false, true);
+          if (action === 'pause') pause(true);
+          if (action === 'replay') play(true, true);
+          if (action === 'prev') { pause(false); render(step - 1, true); }
+          if (action === 'next') { pause(false); render(step + 1, true); }
+        });
+
+        root.addEventListener('keydown', (event) => {
+          if (event.target.matches('input, textarea, select, a[href]')) return;
+          const keys = { ArrowLeft: step - 1, ArrowRight: step + 1, Home: 0, End: count };
+          if (event.code === 'Space' && !event.target.closest('button')) {
+            event.preventDefault();
+            playing ? pause(true) : play(false, true);
+            return;
+          }
+          if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === 'r') {
+            event.preventDefault();
+            play(true, true);
+            return;
+          }
+          if (!(event.key in keys)) return;
+          event.preventDefault();
+          pause(false);
+          render(keys[event.key], true);
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && playing) pause(false);
+        });
+        reduce.addEventListener('change', (event) => {
+          if (event.matches && root.dataset.motionState !== 'reduced') {
+            stepBeforeReduce = step;
+            resumeAfterReduce = playing;
+          }
+          pause(false);
+          if (event.matches) {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'reduced';
+            status.textContent = 'Reduced motion · complete static frame · playback controls unavailable';
+          } else if (staticOverride || root.dataset.motionMode === 'none') {
+            setControlsAvailable(false);
+            render(count, false);
+            root.dataset.frame = 'static';
+            root.dataset.motionState = 'static';
+            status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+          } else {
+            delete root.dataset.motionState;
+            if (exactStep !== null) {
+              setControlsAvailable(false);
+              render(exactStep, false);
+              root.dataset.frame = 'step';
+              root.dataset.motionState = 'test';
+              status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+            } else {
+              setControlsAvailable(true);
+              render(stepBeforeReduce, false);
+              status.textContent = `Ready · step ${step} of ${count}`;
+              if (resumeAfterReduce && root.dataset.motionMode === 'reveal') {
+                play(false, false);
+              }
+            }
+            resumeAfterReduce = false;
+          }
+        });
+
+        if (staticOverride) {
+          document.documentElement.dataset.motion = 'static';
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = 'static';
+          status.textContent = 'Static frame · complete diagram · playback controls unavailable';
+        } else if (reduce.matches || root.dataset.motionMode === 'none') {
+          pause(false);
+          setControlsAvailable(false);
+          render(count, false);
+          root.dataset.frame = 'static';
+          root.dataset.motionState = reduce.matches ? 'reduced' : 'static';
+          status.textContent = reduce.matches
+            ? 'Reduced motion · complete static frame · playback controls unavailable'
+            : 'Static frame · complete diagram · playback controls unavailable';
+        } else if (exactStep !== null) {
+          document.documentElement.dataset.motion = 'step';
+          pause(false);
+          setControlsAvailable(false);
+          render(exactStep, false);
+          root.dataset.frame = 'step';
+          root.dataset.motionState = 'test';
+          status.textContent = `Test frame · step ${step} of ${count} · playback controls unavailable`;
+        } else if (root.dataset.motionMode === 'reveal') {
+          setControlsAvailable(true);
+          render(0, false);
+          play(false, false);
+        } else {
+          pause(false);
+          setControlsAvailable(true);
+          render(0, false);
+          status.textContent = `Ready · step 0 of ${count}`;
+        }
+        root.classList.add('motion-ready');
+      });
+    })();
+  </script>
+</body>
+</html>
